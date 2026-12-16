@@ -166,11 +166,12 @@ function render(d) {
   DATA = d;
   TX_BY_ID = {}; d.tx.forEach(t => TX_BY_ID[t.id] = t);
   $('hello-user').innerText = d.user;
+  $('sb-avatar').innerText = (d.user || '?').trim().charAt(0).toUpperCase();
   const role = d.me ? d.me.quyen : '';
   document.body.classList.toggle('is-admin', role === 'Quản trị');
   document.body.classList.toggle('is-viewer', role === 'Chỉ xem');
   $('role-badge').innerText = role;
-  $('role-badge').className = 'badge ms-1 ' + (role === 'Quản trị' ? 'bg-warning text-dark' : role === 'Chỉ xem' ? 'bg-secondary' : 'bg-info text-dark');
+  $('role-badge').className = 'badge ' + (role === 'Quản trị' ? 'bg-warning text-dark' : role === 'Chỉ xem' ? 'bg-secondary' : 'bg-info text-dark');
   if (role !== 'Quản trị' && $('view-5').style.display === 'block') switchTab(1);
 
   const tk = d.balances['Tiền tài khoản'] || 0, tm = d.balances['Tiền mặt'] || 0;
@@ -325,7 +326,7 @@ function renderDebts() {
         <b class="text-green">${fmt(p.tien)}</b></li>`).join('') : '<li class="text-secondary">Chưa có lần trả nào trong sổ.</li>';
     return `<div class="col-md-6 col-xl-4"><div class="debt-card ${isOpen ? 'open' : 'done'}">
       <div class="d-flex justify-content-between align-items-start mb-2">
-        <div><span class="badge bg-warning text-dark me-1">${esc(x.ma)}</span><span class="fw-bold text-white">${esc(x.nd)}</span></div>
+        <div><span class="badge bg-warning text-dark me-1">${esc(x.ma)}</span><span class="fw-bold">${esc(x.nd)}</span></div>
         <span class="badge ${isOpen ? 'bg-secondary' : 'bg-success'}">${isOpen ? 'Đang nợ' : 'Đã xong'}</span>
       </div>
       <div class="small text-secondary mb-2">Ngày vay: ${esc(x.ngayVay) || '—'} · Hạn trả: <span class="${isOpen ? 'text-warning-custom' : ''}">${esc(x.hanTra) || '—'}</span>
@@ -538,11 +539,29 @@ function removeAccount(username) {
 }
 
 /* ============ CHUYỂN MỤC & Ô GÓC PHẢI ============ */
+const PAGE_INFO = {
+  1: ['Trang chủ', 'Tổng quan tiền nhà mình'],
+  2: ['Giao dịch', 'Toàn bộ khoản thu, chi và chuyển nguồn'],
+  3: ['Kế hoạch', 'Lương, chi bắt buộc và khoản hàng năm'],
+  4: ['Vay nợ', 'Các khoản vay và lịch sử trả nợ'],
+  5: ['Tài khoản', 'Duyệt tài khoản mới và cấp quyền']
+};
 function switchTab(i) {
   for (let k = 1; k <= 5; k++) {
     $('btn-tab-' + k).classList.toggle('active', k === i);
     $('view-' + k).style.display = k === i ? 'block' : 'none';
   }
+  $('page-title').innerText = PAGE_INFO[i][0];
+  $('page-sub').innerText = PAGE_INFO[i][1];
+  toggleSidebar(false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+// Mở / đóng sidebar trên điện thoại
+function toggleSidebar(force) {
+  const sb = $('sidebar'); if (!sb) return;
+  const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+  sb.classList.toggle('open', open);
+  document.querySelector('.sidebar-backdrop').classList.toggle('show', open);
 }
 function toggleWidget() {
   const w = $('money-widget'); w.classList.toggle('mini');

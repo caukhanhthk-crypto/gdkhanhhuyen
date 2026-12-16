@@ -5,19 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gia đình Khánh Huyền siêu cấp VIP pro</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#38bdf8">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="light-theme">
+  <!-- Nền trời: các khối màu loang -->
+  <div class="sky-bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
 
   <div id="loading-overlay"><div class="spinner-border text-primary" style="width:3rem;height:3rem;" role="status"></div></div>
 
   <!-- ================= Ô SỐ DƯ GÓC PHẢI ================= -->
   <div id="money-widget">
     <div class="d-flex justify-content-between align-items-center mb-1">
-      <span class="small fw-bold text-uppercase" style="color:#64748b;letter-spacing:.5px;"><i class="fa-solid fa-wallet me-1"></i>Ví nhà mình</span>
+      <span class="w-title"><i class="fa-solid fa-wallet me-1"></i>Ví nhà mình</span>
       <button class="w-toggle" onclick="toggleWidget()" title="Thu gọn / mở"><i class="fa-solid fa-minus" id="w-toggle-icon"></i></button>
     </div>
     <div class="w-body">
@@ -73,24 +78,51 @@
   </div>
 
   <!-- ================= MÀN HÌNH CHÍNH ================= -->
-  <div class="container-xl py-4" id="main-screen">
-    <div class="header-area d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
-      <div>
-        <h3 class="brand-title">👑 Gia đình Khánh Huyền <span class="vip">siêu cấp VIP pro</span></h3>
-        <div class="text-secondary small mt-1">Xin chào, <span class="text-info fw-bold" id="hello-user"></span>
-          <span class="badge ms-1" id="role-badge"></span> ·
-          <a href="#" class="text-secondary" onclick="openChangePass();return false;"><i class="fa-solid fa-key me-1"></i>Đổi mật khẩu</a> ·
-          <a href="#" class="text-secondary" onclick="handleLogout();return false;"><i class="fa-solid fa-right-from-bracket me-1"></i>Đăng xuất</a></div>
-      </div>
-      <button class="btn-help-toggle dark" onclick="toggleHelp()" title="Bật / tắt hướng dẫn"><i class="fa-solid fa-circle-question me-1"></i><span class="help-label">Hướng dẫn</span></button>
-    </div>
+  <div id="main-screen">
+    <!-- Nút mở menu (điện thoại) -->
+    <button class="sidebar-toggle glass" onclick="toggleSidebar()" title="Mở menu"><i class="fa-solid fa-bars"></i></button>
+    <div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-    <div class="d-flex nav-tabs-custom gap-2">
-      <button id="btn-tab-1" class="btn-tab active" onclick="switchTab(1)"><i class="fa-solid fa-house me-2"></i>Trang chủ</button>
-      <button id="btn-tab-2" class="btn-tab" onclick="switchTab(2)"><i class="fa-solid fa-list-ul me-2"></i>Giao dịch</button>
-      <button id="btn-tab-3" class="btn-tab" onclick="switchTab(3)"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Kế hoạch</button>
-      <button id="btn-tab-4" class="btn-tab" onclick="switchTab(4)"><i class="fa-solid fa-hand-holding-dollar me-2"></i>Vay nợ</button>
-      <button id="btn-tab-5" class="btn-tab admin-only" onclick="switchTab(5)"><i class="fa-solid fa-users-gear me-2"></i>Tài khoản</button>
+    <!-- ===== SIDEBAR KÍNH ===== -->
+    <aside class="sidebar glass" id="sidebar">
+      <button class="sb-close" onclick="toggleSidebar(false)" title="Đóng menu"><i class="fa-solid fa-xmark"></i></button>
+      <div class="sb-brand">
+        <div class="sb-logo">👑</div>
+        <div>
+          <div class="sb-title">Gia đình Khánh Huyền</div>
+          <div class="vip">siêu cấp VIP pro</div>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <button id="btn-tab-1" class="btn-tab active" onclick="switchTab(1)"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
+        <button id="btn-tab-2" class="btn-tab" onclick="switchTab(2)"><i class="fa-solid fa-list-ul"></i><span>Giao dịch</span></button>
+        <button id="btn-tab-3" class="btn-tab" onclick="switchTab(3)"><i class="fa-solid fa-file-invoice-dollar"></i><span>Kế hoạch</span></button>
+        <button id="btn-tab-4" class="btn-tab" onclick="switchTab(4)"><i class="fa-solid fa-hand-holding-dollar"></i><span>Vay nợ</span></button>
+        <button id="btn-tab-5" class="btn-tab admin-only" onclick="switchTab(5)"><i class="fa-solid fa-users-gear"></i><span>Tài khoản</span></button>
+      </nav>
+
+      <div class="sb-bottom">
+        <button class="btn-help-toggle sb-help" onclick="toggleHelp()" title="Bật / tắt hướng dẫn"><i class="fa-solid fa-circle-question"></i><span>Hướng dẫn</span></button>
+        <div class="sb-user">
+          <div class="sb-avatar" id="sb-avatar">👤</div>
+          <div class="min-w-0">
+            <div class="fw-bold text-truncate" id="hello-user"></div>
+            <span class="badge" id="role-badge"></span>
+          </div>
+        </div>
+        <div class="sb-links">
+          <a href="#" onclick="openChangePass();return false;"><i class="fa-solid fa-key me-1"></i>Đổi mật khẩu</a>
+          <a href="#" onclick="handleLogout();return false;"><i class="fa-solid fa-right-from-bracket me-1"></i>Đăng xuất</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== NỘI DUNG ===== -->
+    <main class="content">
+    <div class="page-head">
+      <h2 class="page-title" id="page-title">Trang chủ</h2>
+      <div class="page-sub" id="page-sub">Tổng quan tiền nhà mình</div>
     </div>
 
     <!-- Hộp hướng dẫn chung (chỉ hiện khi bật Hướng dẫn) -->
@@ -128,7 +160,7 @@
         </div>
       </div>
 
-      <button class="btn-add-big mb-4" onclick="openAdd()"><i class="fa-solid fa-plus me-2"></i>Ghi khoản thu, chi hoặc chuyển nguồn tiền</button>
+      <button class="btn-add-big mb-4 write-only" onclick="openAdd()"><i class="fa-solid fa-plus me-2"></i>Ghi khoản thu, chi hoặc chuyển nguồn tiền</button>
 
       <div class="card-highlight p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
@@ -150,7 +182,7 @@
     <!-- ========== 2. GIAO DỊCH ========== -->
     <div id="view-2" class="view" style="display:none;">
       <div class="card-custom p-4 mb-4">
-        <h5 class="fw-bold mb-3 border-bottom border-secondary pb-2 text-white"><i class="fa-solid fa-magnifying-glass me-2"></i>Toàn bộ giao dịch</h5>
+        <h5 class="fw-bold mb-3 border-bottom pb-2 "><i class="fa-solid fa-magnifying-glass me-2"></i>Toàn bộ giao dịch</h5>
 
         <div class="row g-3 align-items-end mb-3">
           <div class="col-6 col-lg-2">
@@ -180,7 +212,7 @@
           </div>
           <div class="col-12">
             <div class="input-group">
-              <span class="input-group-text" style="background:#0f172a;border-color:#334155;color:#94a3b8;"><i class="fa-solid fa-magnifying-glass"></i></span>
+              <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
               <input type="text" id="f-text" class="form-control" data-ph="Tìm theo nội dung, ghi chú, hạng mục... (gõ không dấu cũng được)" oninput="applyFilter()">
             </div>
           </div>
@@ -209,9 +241,9 @@
 
     <!-- ========== 3. KẾ HOẠCH ========== -->
     <div id="view-3" class="view" style="display:none;">
-      <div class="card-custom p-4 mb-4 text-center" style="border-top:4px solid #3b82f6;background:linear-gradient(145deg,#1e293b,#0f172a);">
+      <div class="card-custom p-4 mb-4 text-center plan-hero">
         <h6 class="text-secondary text-uppercase fw-bold mb-2">Tổng lương vợ chồng dự kiến</h6>
-        <h1 class="text-white fw-bold mb-3" id="plan-tong-luong" style="font-size:2.5rem;">0 đ</h1>
+        <h1 class="fw-bold mb-3" id="plan-tong-luong" style="font-size:2.5rem;">0 đ</h1>
         <div class="d-flex justify-content-center flex-wrap gap-4 text-secondary" id="plan-luong-list"></div>
         <div class="mt-3 text-secondary">Sau khi trừ chi bắt buộc hàng tháng còn: <span class="fw-bold fs-5" id="plan-con-lai">0 đ</span></div>
       </div>
@@ -219,8 +251,8 @@
       <div class="row g-4">
         <div class="col-lg-12">
           <div class="card-custom p-4" style="border-top:3px solid #ef4444;">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 border-bottom border-secondary pb-3">
-              <h5 class="fw-bold text-white m-0"><i class="fa-solid fa-list-check text-danger me-2"></i>Chi tiêu bắt buộc trong tháng</h5>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 border-bottom pb-3">
+              <h5 class="fw-bold m-0"><i class="fa-solid fa-list-check text-danger me-2"></i>Chi tiêu bắt buộc trong tháng</h5>
               <div class="mt-2 mt-md-0"><span class="text-secondary text-uppercase small fw-bold me-2">Tổng cần chi:</span>
                 <h4 class="text-red fw-bold m-0 d-inline-block" id="plan-tong-bat-buoc">0 đ</h4></div>
             </div>
@@ -235,8 +267,8 @@
 
         <div class="col-lg-6">
           <div class="card-custom p-4 h-100" style="border-top:3px solid #f59e0b;">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 border-bottom border-secondary pb-3">
-              <h5 class="fw-bold text-white m-0"><i class="fa-solid fa-hand-holding-dollar text-warning me-2"></i>Khoản đang nợ</h5>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 border-bottom pb-3">
+              <h5 class="fw-bold m-0"><i class="fa-solid fa-hand-holding-dollar text-warning me-2"></i>Khoản đang nợ</h5>
               <div class="mt-2 mt-md-0"><span class="text-secondary text-uppercase small fw-bold me-2">Tổng dư nợ:</span>
                 <h4 class="text-warning-custom fw-bold m-0 d-inline-block" id="plan-tong-no">0 đ</h4></div>
             </div>
@@ -251,8 +283,8 @@
 
         <div class="col-lg-6">
           <div class="card-custom p-4 h-100" style="border-top:3px solid #10b981;">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 border-bottom border-secondary pb-3">
-              <h5 class="fw-bold text-white m-0"><i class="fa-solid fa-calendar-days text-success me-2"></i>Khoản hàng năm</h5>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 border-bottom pb-3">
+              <h5 class="fw-bold m-0"><i class="fa-solid fa-calendar-days text-success me-2"></i>Khoản hàng năm</h5>
               <div class="mt-2 mt-md-0"><span class="text-secondary text-uppercase small fw-bold me-2">Gói chi năm:</span>
                 <h4 class="text-green fw-bold m-0 d-inline-block" id="plan-tong-nam">0 đ</h4></div>
             </div>
@@ -282,16 +314,37 @@
             <h2 class="fw-bold m-0 text-blue" id="debt-open">0</h2>
           </div>
         </div>
-        <div class="col-md-4 d-flex align-items-stretch">
+        <div class="col-md-4 d-flex align-items-stretch write-only">
           <button class="btn-add-big" onclick="openAdd('Thu','Vay nợ')"><i class="fa-solid fa-plus me-2"></i>Ghi khoản vay mới</button>
         </div>
       </div>
       <div class="row g-3" id="debt-list"></div>
+      <div class="help-text small text-secondary mt-3"><i class="fa-solid fa-circle-info me-1"></i>Mỗi lần trả nợ được ghi thành 1 khoản Chi (hạng mục Vay nợ) và trừ vào nguồn tiền bạn chọn. Trả đủ thì khoản nợ tự chuyển sang "Đã xong".</div>
     </div>
+
+    <!-- ========== 5. TÀI KHOẢN (chỉ Quản trị) ========== -->
+    <div id="view-5" class="view" style="display:none;">
+      <div class="card-custom p-4 mb-4">
+        <h5 class="fw-bold mb-3 border-bottom pb-2 "><i class="fa-solid fa-users-gear me-2"></i>Quản lý tài khoản</h5>
+        <div class="help-text small text-secondary mb-3">
+          <b>Quyền:</b> <span class="text-warning-custom">Quản trị</span> = xem, ghi, sửa/xóa giao dịch, quản lý tài khoản ·
+          <span class="text-info">Thành viên</span> = xem, ghi giao dịch, trả nợ · <span>Chỉ xem</span> = chỉ xem.<br>
+          <b>Trạng thái:</b> tài khoản mới tạo ở trạng thái "Chờ duyệt". Đổi sang "Hoạt động" để cho phép đăng nhập, hoặc "Khóa" để chặn.
+          Đổi quyền hoặc trạng thái xong sẽ tự lưu ngay.
+        </div>
+        <div class="table-responsive">
+          <table class="table table-dark-custom mb-0 align-middle">
+            <thead><tr><th>Tên đăng nhập</th><th>Tên hiển thị</th><th>Quyền</th><th>Trạng thái</th><th>Ngày tạo</th><th>Đăng nhập gần nhất</th><th class="text-end">Thao tác</th></tr></thead>
+            <tbody id="acc-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    </main>
   </div>
 
   <!-- Nút + nổi -->
-  <button id="fab-add" onclick="openAdd()" title="Ghi giao dịch mới"><i class="fa-solid fa-plus"></i></button>
+  <button id="fab-add" class="write-only" onclick="openAdd()" title="Ghi giao dịch mới"><i class="fa-solid fa-plus"></i></button>
 
   <!-- ================= CỬA SỔ: GHI GIAO DỊCH ================= -->
   <div class="modal fade" id="addModal" tabindex="-1">
@@ -311,6 +364,9 @@
             <label class="btn btn-outline-primary" for="t-chuyen"><i class="fa-solid fa-right-left me-1"></i>Chuyển nguồn</label>
           </div>
 
+          <div class="help-text small text-secondary mb-3"><i class="fa-solid fa-circle-info me-1"></i>
+            <b>Thu</b>: tiền vào (lương, được cho, đi vay). <b>Chi</b>: tiền tiêu. <b>Chuyển nguồn</b>: chuyển tiền giữa tài khoản và tiền mặt, tổng tiền không đổi.
+            Đi vay thì chọn <b>Thu</b> + hạng mục <b>Vay nợ</b>, web sẽ tự ghi thêm khoản nợ.</div>
           <div class="row g-3">
             <div class="col-md-4">
               <label class="form-label">Ngày <span class="text-danger">*</span></label>
@@ -402,6 +458,7 @@
                 <button class="btn btn-warning fw-bold" type="button" onclick="payAll()">Trả toàn bộ</button>
               </div>
               <div class="small mt-1 text-secondary" id="p-preview"></div>
+              <div class="help-text small text-secondary mt-1">Trả một phần thì gõ số tiền. Trả hết thì bấm "Trả toàn bộ".</div>
             </div>
             <div class="col-6">
               <label class="form-label">Trừ từ nguồn <span class="text-danger">*</span></label>
@@ -438,6 +495,36 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body text-dark" id="d-body"></div>
+        <div class="modal-footer admin-only">
+          <span class="help-text small text-secondary me-auto">Mọi lần sửa, xóa đều được ghi lại ở trang NhatKy trong Google Sheet.</span>
+          <button type="button" class="btn btn-outline-danger fw-bold" onclick="deleteTx()"><i class="fa-solid fa-trash me-1"></i>Xóa</button>
+          <button type="button" class="btn btn-primary fw-bold" onclick="editTx()"><i class="fa-solid fa-pen me-1"></i>Sửa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CỬA SỔ: ĐỔI MẬT KHẨU ================= -->
+  <div class="modal fade" id="passModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-key me-2 text-primary"></i>Đổi mật khẩu</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Mật khẩu cũ</label>
+          <input type="password" id="cp-old" class="form-control mb-2" autocomplete="current-password">
+          <label class="form-label">Mật khẩu mới</label>
+          <input type="password" id="cp-new" class="form-control mb-2" data-ph="Ít nhất 6 ký tự" autocomplete="new-password">
+          <label class="form-label">Nhập lại mật khẩu mới</label>
+          <input type="password" id="cp-new2" class="form-control" autocomplete="new-password">
+          <div class="help-text small text-secondary mt-2">Đổi xong, các máy khác đang đăng nhập tài khoản này sẽ phải đăng nhập lại.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+          <button type="button" class="btn btn-primary fw-bold" onclick="submitChangePass()">Lưu mật khẩu</button>
+        </div>
       </div>
     </div>
   </div>
