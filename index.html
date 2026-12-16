@@ -20,7 +20,7 @@
   <div id="loading-overlay"><div class="spinner-border text-primary" style="width:3rem;height:3rem;" role="status"></div></div>
 
   <!-- ================= Ô SỐ DƯ GÓC PHẢI ================= -->
-  <div id="money-widget">
+  <div id="money-widget" class="sct-view-only">
     <div class="d-flex justify-content-between align-items-center mb-1">
       <span class="w-title"><i class="fa-solid fa-wallet me-1"></i>Ví nhà mình</span>
       <button class="w-toggle" onclick="toggleWidget()" title="Thu gọn / mở"><i class="fa-solid fa-minus" id="w-toggle-icon"></i></button>
@@ -79,26 +79,35 @@
 
   <!-- ================= MÀN HÌNH CHÍNH ================= -->
   <div id="main-screen">
-    <!-- Nút mở menu (điện thoại) -->
-    <button class="sidebar-toggle glass" onclick="toggleSidebar()" title="Mở menu"><i class="fa-solid fa-bars"></i></button>
+    <!-- ===== DẢI TÊN WEB (toàn màn hình) ===== -->
+    <header class="topbar glass">
+      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Mở menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-brand">
+        <span class="topbar-crown">👑</span>
+        <h1 class="topbar-title"><span class="tb-main">Gia đình Khánh Huyền</span> <span class="vip tb-vip">siêu cấp VIP pro</span></h1>
+        <span class="topbar-crown d-none d-md-inline">👑</span>
+      </div>
+    </header>
     <div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
     <!-- ===== SIDEBAR KÍNH ===== -->
     <aside class="sidebar glass" id="sidebar">
       <button class="sb-close" onclick="toggleSidebar(false)" title="Đóng menu"><i class="fa-solid fa-xmark"></i></button>
-      <div class="sb-brand">
-        <div class="sb-logo">👑</div>
-        <div>
-          <div class="sb-title">Gia đình Khánh Huyền</div>
-          <div class="vip">siêu cấp VIP pro</div>
-        </div>
-      </div>
-
       <nav class="sb-nav">
-        <button id="btn-tab-1" class="btn-tab active" onclick="switchTab(1)"><i class="fa-solid fa-house"></i><span>Trang chủ</span></button>
-        <button id="btn-tab-2" class="btn-tab" onclick="switchTab(2)"><i class="fa-solid fa-list-ul"></i><span>Giao dịch</span></button>
-        <button id="btn-tab-3" class="btn-tab" onclick="switchTab(3)"><i class="fa-solid fa-file-invoice-dollar"></i><span>Kế hoạch</span></button>
-        <button id="btn-tab-4" class="btn-tab" onclick="switchTab(4)"><i class="fa-solid fa-hand-holding-dollar"></i><span>Vay nợ</span></button>
+        <button id="btn-tab-0" class="btn-tab active" onclick="switchTab(0)"><i class="fa-solid fa-house"></i><span>Trang chủ chính</span></button>
+
+        <button class="sb-caption sb-group-toggle sct-only" id="grp-sct-toggle" onclick="toggleGroup('sct')" title="Thu gọn / mở rộng">
+          <span><i class="fa-solid fa-wallet me-1"></i>Sổ chi tiêu</span><i class="fa-solid fa-chevron-down grp-chevron"></i>
+        </button>
+        <button id="btn-tab-1" class="btn-tab sct-only grp-sct" onclick="switchTab(1)"><i class="fa-solid fa-chart-pie"></i><span>Tổng quan</span></button>
+        <button id="btn-tab-2" class="btn-tab sct-only grp-sct" onclick="switchTab(2)"><i class="fa-solid fa-list-ul"></i><span>Giao dịch</span></button>
+        <button id="btn-tab-3" class="btn-tab sct-only grp-sct" onclick="switchTab(3)"><i class="fa-solid fa-file-invoice-dollar"></i><span>Kế hoạch</span></button>
+        <button id="btn-tab-4" class="btn-tab sct-only grp-sct" onclick="switchTab(4)"><i class="fa-solid fa-hand-holding-dollar"></i><span>Vay nợ</span></button>
+
+        <div class="sb-caption ds-only"><i class="fa-solid fa-address-book me-1"></i>Danh sách</div>
+        <button id="btn-tab-6" class="btn-tab ds-only" onclick="switchTab(6)"><i class="fa-solid fa-key"></i><span>Tài khoản đã lưu</span></button>
+
+        <div class="sb-caption admin-only"><i class="fa-solid fa-shield-halved me-1"></i>Quản trị</div>
         <button id="btn-tab-5" class="btn-tab admin-only" onclick="switchTab(5)"><i class="fa-solid fa-users-gear"></i><span>Tài khoản</span></button>
       </nav>
 
@@ -129,7 +138,7 @@
     <div class="help-text help-box mb-4">
       <div class="fw-bold mb-1"><i class="fa-solid fa-lightbulb me-1"></i>Hướng dẫn nhanh</div>
       <ul class="mb-0 small">
-        <li><b>Trang chủ</b>: xem tổng tiền và 10 giao dịch gần nhất. Bấm nút <b>+</b> để ghi Thu, Chi hoặc Chuyển nguồn (ví dụ rút tiền tài khoản ra tiền mặt).</li>
+        <li><b>Trang chủ chính</b>: chọn tính năng. <b>Sổ chi tiêu → Tổng quan</b>: xem tổng tiền và 10 giao dịch gần nhất. Bấm nút <b>+</b> để ghi Thu, Chi hoặc Chuyển nguồn (ví dụ rút tiền tài khoản ra tiền mặt).</li>
         <li><b>Giao dịch</b>: xem toàn bộ, lọc theo tháng, ngày, thu/chi, thành viên hoặc gõ chữ để tìm. Bấm vào 1 dòng để xem số dư thay đổi thế nào.</li>
         <li><b>Vay nợ</b>: ghi khoản vay mới bằng nút + (chọn Thu, hạng mục Vay nợ). Trả nợ bằng nút <b>Trả nợ</b> trên từng khoản.</li>
         <li>Ô <b>Ví nhà mình</b> ở góc phải luôn hiện tiền tài khoản, tiền mặt và số nợ còn. Bấm vào dòng nợ để mở mục Vay nợ.</li>
@@ -137,25 +146,33 @@
       </ul>
     </div>
 
-    <!-- ========== 1. TRANG CHỦ ========== -->
-    <div id="view-1" class="view">
-      <div class="row g-3 mb-4">
-        <div class="col-md-4">
-          <div class="master-summary-card card-du p-4">
-            <div class="text-secondary mb-2 fw-bold text-uppercase" style="font-size:.8rem;">Tổng tiền (tài khoản + tiền mặt)</div>
-            <h2 class="fw-bold m-0" id="home-tong">0 đ</h2>
+    <!-- ========== 0. TRANG CHỦ CHÍNH ========== -->
+    <div id="view-0" class="view">
+      <div class="portal-hello mb-4">
+        <div class="portal-hi">Xin chào, <span id="portal-name"></span> 👋</div>
+        <div class="text-secondary">Chọn một tính năng để bắt đầu.</div>
+      </div>
+      <div class="row g-4" id="feature-grid"></div>
+      <div class="help-text small text-secondary mt-3"><i class="fa-solid fa-circle-info me-1"></i>Tính năng có biểu tượng ổ khóa là tài khoản của bạn chưa được cấp quyền. Liên hệ Quản trị để được mở.</div>
+    </div>
+
+    <!-- ========== 1. SỔ CHI TIÊU · TỔNG QUAN ========== -->
+    <div id="view-1" class="view" style="display:none;">
+      <div class="hero-balance mb-4">
+        <div class="hero-label">Số dư hiện có · tất cả nguồn</div>
+        <div class="hero-total"><span id="home-tong">0</span><span class="hero-unit">đ</span></div>
+        <div class="row g-3 mt-1">
+          <div class="col-6">
+            <div class="hero-sub">
+              <div class="hero-sub-label"><i class="fa-solid fa-building-columns me-1"></i>Tiền tài khoản</div>
+              <div class="hero-sub-val" id="home-tk">0</div>
+            </div>
           </div>
-        </div>
-        <div class="col-md-4">
-          <div class="master-summary-card card-thu p-4">
-            <div class="text-secondary mb-2 fw-bold text-uppercase" style="font-size:.8rem;"><i class="fa-solid fa-building-columns me-1"></i>Tiền tài khoản</div>
-            <h2 class="fw-bold m-0" id="home-tk">0 đ</h2>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="master-summary-card card-chi p-4">
-            <div class="text-secondary mb-2 fw-bold text-uppercase" style="font-size:.8rem;"><i class="fa-solid fa-money-bill-wave me-1"></i>Tiền mặt</div>
-            <h2 class="fw-bold m-0" id="home-tm">0 đ</h2>
+          <div class="col-6">
+            <div class="hero-sub">
+              <div class="hero-sub-label"><i class="fa-solid fa-money-bill-wave me-1"></i>Tiền mặt</div>
+              <div class="hero-sub-val" id="home-tm">0</div>
+            </div>
           </div>
         </div>
       </div>
@@ -319,118 +336,179 @@
         </div>
       </div>
       <div class="row g-3" id="debt-list"></div>
+      <div class="text-center mt-4">
+        <button class="btn-done-toggle" id="btn-done-toggle" onclick="toggleDoneDebts()"></button>
+      </div>
       <div class="help-text small text-secondary mt-3"><i class="fa-solid fa-circle-info me-1"></i>Mỗi lần trả nợ được ghi thành 1 khoản Chi (hạng mục Vay nợ) và trừ vào nguồn tiền bạn chọn. Trả đủ thì khoản nợ tự chuyển sang "Đã xong".</div>
     </div>
 
     <!-- ========== 5. TÀI KHOẢN (chỉ Quản trị) ========== -->
     <div id="view-5" class="view" style="display:none;">
       <div class="card-custom p-4 mb-4">
+        <h5 class="fw-bold mb-3 border-bottom pb-2"><i class="fa-solid fa-user-plus me-2"></i>Tạo tài khoản mới</h5>
+        <div class="row g-3 align-items-end">
+          <div class="col-md-6 col-xl-2">
+            <label class="form-label">Tên đăng nhập</label>
+            <input type="text" id="na-user" class="form-control" data-ph="Viết liền, không dấu cách" autocomplete="off">
+          </div>
+          <div class="col-md-6 col-xl-2">
+            <label class="form-label">Biệt danh</label>
+            <input type="text" id="na-ten" class="form-control" data-ph="Tên hiện trên giao dịch" autocomplete="off">
+          </div>
+          <div class="col-md-6 col-xl-2">
+            <label class="form-label">Mật khẩu</label>
+            <input type="text" id="na-pass" class="form-control" data-ph="Ít nhất 6 ký tự" autocomplete="off">
+          </div>
+          <div class="col-md-6 col-xl-2">
+            <label class="form-label">Quyền</label>
+            <select id="na-quyen" class="form-select"><option>Thành viên</option><option>Chỉ xem</option><option>Quản trị</option></select>
+          </div>
+          <div class="col-md-6 col-xl-2">
+            <label class="form-label">Trạng thái</label>
+            <select id="na-tt" class="form-select"><option>Hoạt động</option><option>Chờ duyệt</option><option>Khóa</option></select>
+          </div>
+          <div class="col-12">
+            <label class="form-label d-block">Cấp quyền tính năng</label>
+            <div class="chips" id="na-features"></div>
+          </div>
+          <div class="col-md-6 col-xl-2">
+            <button class="tx-submit py-2" onclick="createAccount()"><i class="fa-solid fa-user-plus me-1"></i>Tạo tài khoản</button>
+          </div>
+        </div>
+        <div class="help-text small text-secondary mt-2">Tạo xong, gửi tên đăng nhập và mật khẩu cho người dùng. Họ có thể tự đổi mật khẩu sau khi đăng nhập (link "Đổi mật khẩu" ở cuối menu).</div>
+      </div>
+
+      <div class="card-custom p-4 mb-4">
         <h5 class="fw-bold mb-3 border-bottom pb-2 "><i class="fa-solid fa-users-gear me-2"></i>Quản lý tài khoản</h5>
         <div class="help-text small text-secondary mb-3">
           <b>Quyền:</b> <span class="text-warning-custom">Quản trị</span> = xem, ghi, sửa/xóa giao dịch, quản lý tài khoản ·
           <span class="text-info">Thành viên</span> = xem, ghi giao dịch, trả nợ · <span>Chỉ xem</span> = chỉ xem.<br>
           <b>Trạng thái:</b> tài khoản mới tạo ở trạng thái "Chờ duyệt". Đổi sang "Hoạt động" để cho phép đăng nhập, hoặc "Khóa" để chặn.
-          Đổi quyền hoặc trạng thái xong sẽ tự lưu ngay.
+          Đổi quyền hoặc trạng thái xong sẽ tự lưu ngay.<br>
+          <b>Biệt danh:</b> là tên ghi vào mỗi giao dịch của tài khoản đó. Sửa trong ô rồi bấm Enter để lưu. Nên đặt trùng tên đã dùng trong sổ cũ (ví dụ Khánh, Huyền) để lọc theo thành viên cho khớp.
         </div>
         <div class="table-responsive">
           <table class="table table-dark-custom mb-0 align-middle">
-            <thead><tr><th>Tên đăng nhập</th><th>Tên hiển thị</th><th>Quyền</th><th>Trạng thái</th><th>Ngày tạo</th><th>Đăng nhập gần nhất</th><th class="text-end">Thao tác</th></tr></thead>
+            <thead><tr><th>Tên đăng nhập</th><th>Biệt danh (tên hiển thị)</th><th>Quyền</th><th>Trạng thái</th><th>Tính năng được dùng</th><th>Ngày tạo</th><th>Đăng nhập gần nhất</th><th class="text-end">Thao tác</th></tr></thead>
             <tbody id="acc-body"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+    <!-- ========== 6. DANH SÁCH TÀI KHOẢN ========== -->
+    <div id="view-6" class="view" style="display:none;">
+      <div class="card-custom p-4 mb-4">
+        <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center mb-3">
+          <div class="input-group flex-grow-1">
+            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" id="ds-search" class="form-control" data-ph="Tìm theo loại, tên tài khoản, ghi chú..." oninput="renderDs()">
+          </div>
+          <button class="tx-submit py-2 px-4 ds-add-btn" onclick="openDs()"><i class="fa-solid fa-plus me-1"></i>Thêm tài khoản</button>
+        </div>
+        <div class="chips mb-3" id="ds-types"></div>
+        <div class="help-text small text-secondary mb-3"><i class="fa-solid fa-shield-halved me-1"></i>
+          Mật khẩu được <b>hiển thị đảo ngược ký tự</b> để người đứng cạnh nhìn vào không đọc được ngay. Ví dụ mật khẩu thật <code>abc123</code> sẽ hiện là <code>321cba</code>. Danh sách này chỉ mình bạn xem được.</div>
+        <div class="row g-3" id="ds-list"></div>
       </div>
     </div>
     </main>
   </div>
 
   <!-- Nút + nổi -->
-  <button id="fab-add" class="write-only" onclick="openAdd()" title="Ghi giao dịch mới"><i class="fa-solid fa-plus"></i></button>
+  <button id="fab-add" class="write-only sct-view-only" onclick="openAdd()" title="Ghi giao dịch mới"><i class="fa-solid fa-plus"></i></button>
 
-  <!-- ================= CỬA SỔ: GHI GIAO DỊCH ================= -->
+  <!-- ================= CỬA SỔ: THÊM / SỬA GIAO DỊCH ================= -->
   <div class="modal fade" id="addModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold"><i class="fa-solid fa-pen-to-square me-2 text-primary"></i><span id="add-title">Ghi giao dịch mới</span></h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tx-dialog">
+      <div class="modal-content tx-modal">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold" id="add-title">Thêm giao dịch</h5>
+          <button type="button" class="tx-close" data-bs-dismiss="modal" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="modal-body">
-          <div class="btn-group w-100 mb-3 type-switch" role="group">
-            <input type="radio" class="btn-check" name="addType" id="t-thu" value="Thu" onchange="onTypeChange()">
-            <label class="btn btn-outline-success" for="t-thu"><i class="fa-solid fa-arrow-down me-1"></i>Thu (tiền vào)</label>
+          <!-- Loại giao dịch -->
+          <div class="seg" role="group">
             <input type="radio" class="btn-check" name="addType" id="t-chi" value="Chi" onchange="onTypeChange()" checked>
-            <label class="btn btn-outline-danger" for="t-chi"><i class="fa-solid fa-arrow-up me-1"></i>Chi (tiền tiêu)</label>
+            <label class="seg-btn seg-chi" for="t-chi">Chi</label>
+            <input type="radio" class="btn-check" name="addType" id="t-thu" value="Thu" onchange="onTypeChange()">
+            <label class="seg-btn seg-thu" for="t-thu">Thu</label>
             <input type="radio" class="btn-check" name="addType" id="t-chuyen" value="Chuyển" onchange="onTypeChange()">
-            <label class="btn btn-outline-primary" for="t-chuyen"><i class="fa-solid fa-right-left me-1"></i>Chuyển nguồn</label>
+            <label class="seg-btn seg-chuyen" for="t-chuyen">Chuyển nguồn</label>
+          </div>
+          <div class="help-text small text-secondary mt-2"><b>Chi</b>: tiền tiêu · <b>Thu</b>: tiền vào (lương, được cho, đi vay) · <b>Chuyển nguồn</b>: rút / nộp tiền giữa tài khoản và tiền mặt, tổng tiền không đổi.</div>
+
+          <!-- Số tiền -->
+          <div class="tx-label">Số tiền (đ)</div>
+          <input type="text" inputmode="numeric" id="a-tien" class="tx-amount" placeholder="0" oninput="moneyInput(this)" autocomplete="off">
+          <div class="chips mt-2">
+            <button type="button" class="chip" onclick="addAmount(20000)">20k</button>
+            <button type="button" class="chip" onclick="addAmount(50000)">50k</button>
+            <button type="button" class="chip" onclick="addAmount(100000)">100k</button>
+            <button type="button" class="chip" onclick="addAmount(200000)">200k</button>
+            <button type="button" class="chip" onclick="addAmount(500000)">500k</button>
+            <button type="button" class="chip" onclick="addAmount(1000000)">1tr</button>
+            <button type="button" class="chip chip-clear" onclick="$('a-tien').value=''" title="Xóa số tiền"><i class="fa-solid fa-delete-left"></i></button>
+          </div>
+          <div class="help-text small text-secondary mt-1">Bấm các nút 20k, 50k… để cộng dồn vào số tiền.</div>
+
+          <!-- Ngày + người ghi -->
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="tx-label">Ngày</div>
+              <input type="date" id="a-ngay" class="form-control tx-input">
+            </div>
+            <div class="col-6">
+              <div class="tx-label">Người ghi</div>
+              <div class="tx-who"><i class="fa-solid fa-user me-2"></i><span id="a-who"></span></div>
+            </div>
           </div>
 
-          <div class="help-text small text-secondary mb-3"><i class="fa-solid fa-circle-info me-1"></i>
-            <b>Thu</b>: tiền vào (lương, được cho, đi vay). <b>Chi</b>: tiền tiêu. <b>Chuyển nguồn</b>: chuyển tiền giữa tài khoản và tiền mặt, tổng tiền không đổi.
-            Đi vay thì chọn <b>Thu</b> + hạng mục <b>Vay nợ</b>, web sẽ tự ghi thêm khoản nợ.</div>
-          <div class="row g-3">
-            <div class="col-md-4">
-              <label class="form-label">Ngày <span class="text-danger">*</span></label>
-              <input type="date" id="a-ngay" class="form-control">
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Thành viên <span class="text-danger">*</span></label>
-              <select id="a-tv" class="form-select"></select>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Số tiền <span class="text-danger">*</span></label>
-              <div class="input-group">
-                <input type="text" inputmode="numeric" id="a-tien" class="form-control fw-bold" data-ph="Ví dụ: 150.000" oninput="moneyInput(this)">
-                <span class="input-group-text">đ</span>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label" id="lbl-nguon">Nguồn tiền <span class="text-danger">*</span></label>
-              <select id="a-nguon" class="form-select" onchange="autoTransferText()"></select>
-            </div>
-            <div class="col-md-6" id="wrap-den" style="display:none;">
-              <label class="form-label">Chuyển đến <span class="text-danger">*</span></label>
-              <select id="a-den" class="form-select" onchange="autoTransferText()"></select>
-            </div>
-            <div class="col-md-6" id="wrap-hm">
-              <label class="form-label">Hạng mục <span class="text-danger">*</span></label>
-              <select id="a-hm" class="form-select" onchange="onCategoryChange()"></select>
-              <div class="help-text small text-secondary mt-1" id="hint-chi-no"><i class="fa-solid fa-circle-info me-1"></i>Muốn trả nợ, vào mục <b>Vay nợ</b> và bấm <b>Trả nợ</b>.</div>
-            </div>
+          <!-- Nguồn tiền -->
+          <div class="tx-label" id="lbl-nguon">Nguồn tiền</div>
+          <div class="src-grid" id="src-from"></div>
+          <input type="hidden" id="a-nguon">
+          <div id="wrap-den" style="display:none;">
+            <div class="tx-label">Sang nguồn</div>
+            <div class="src-grid" id="src-to"></div>
+          </div>
+          <input type="hidden" id="a-den">
 
-            <!-- Phần ghi nợ (chỉ hiện khi Thu + Vay nợ) -->
-            <div class="col-12" id="wrap-no" style="display:none;">
-              <div class="debt-box">
-                <div class="fw-bold mb-2 text-dark"><i class="fa-solid fa-file-signature me-1 text-warning"></i>Thông tin khoản nợ (sẽ tự ghi vào mục Vay nợ)</div>
-                <div class="row g-2">
-                  <div class="col-md-6">
-                    <label class="form-label">Vay của ai / nội dung <span class="text-danger">*</span></label>
-                    <input type="text" id="a-chuno" class="form-control" data-ph="Ví dụ: Vay anh Phúc" oninput="syncDebtText()">
-                  </div>
-                  <div class="col-md-3">
-                    <label class="form-label">Hạn trả</label>
-                    <input type="date" id="a-hantra" class="form-control">
-                  </div>
-                  <div class="col-md-3">
-                    <label class="form-label">Điều kiện trả</label>
-                    <input type="text" id="a-dieukien" class="form-control" data-ph="Lấy lương trả">
-                  </div>
+          <!-- Hạng mục -->
+          <div id="wrap-hm">
+            <div class="tx-label">Hạng mục</div>
+            <div class="chips" id="hm-chips"></div>
+            <input type="hidden" id="a-hm">
+            <div class="help-text small text-secondary mt-1" id="hint-chi-no">Muốn trả nợ, vào mục <b>Vay nợ</b> và bấm <b>Trả nợ</b>.</div>
+          </div>
+
+          <!-- Thông tin khoản nợ (Thu + Vay nợ) -->
+          <div id="wrap-no" style="display:none;" class="mt-3">
+            <div class="debt-box">
+              <div class="fw-bold mb-2"><i class="fa-solid fa-file-signature me-1 text-warning"></i>Thông tin khoản nợ (tự ghi vào mục Vay nợ)</div>
+              <div class="row g-2">
+                <div class="col-12">
+                  <label class="form-label">Vay của ai / nội dung <span class="text-danger">*</span></label>
+                  <input type="text" id="a-chuno" class="form-control" data-ph="Ví dụ: Vay anh Phúc" oninput="syncDebtText()">
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Hạn trả</label>
+                  <input type="date" id="a-hantra" class="form-control">
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Điều kiện trả</label>
+                  <input type="text" id="a-dieukien" class="form-control" data-ph="Lấy lương trả">
                 </div>
               </div>
             </div>
-
-            <div class="col-12">
-              <label class="form-label">Nội dung <span class="text-danger">*</span></label>
-              <input type="text" id="a-nd" class="form-control" data-ph="Ví dụ: Mua thức ăn, đổ xăng...">
-            </div>
-            <div class="col-12">
-              <label class="form-label">Ghi chú</label>
-              <input type="text" id="a-gc" class="form-control" data-ph="Ghi chú thêm nếu có">
-            </div>
           </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
-          <button type="button" class="btn btn-primary fw-bold px-4" onclick="submitAdd()"><i class="fa-solid fa-floppy-disk me-1"></i>Ghi khoản</button>
+
+          <!-- Mục đích + ghi chú -->
+          <div class="tx-label">Mục đích sử dụng</div>
+          <input type="text" id="a-nd" class="form-control tx-input" data-ph="Ví dụ: Mua thức ăn, đổ xăng...">
+          <div class="tx-label">Ghi chú</div>
+          <input type="text" id="a-gc" class="form-control tx-input" data-ph="Ghi chú thêm nếu có">
+
+          <button type="button" class="tx-submit mt-4" onclick="submitAdd()"><span id="add-btn-text">Ghi khoản</span></button>
         </div>
       </div>
     </div>
@@ -468,11 +546,7 @@
               <label class="form-label">Ngày trả <span class="text-danger">*</span></label>
               <input type="date" id="p-ngay" class="form-control">
             </div>
-            <div class="col-6">
-              <label class="form-label">Người trả</label>
-              <select id="p-tv" class="form-select"></select>
-            </div>
-            <div class="col-6">
+            <div class="col-12">
               <label class="form-label">Ghi chú</label>
               <input type="text" id="p-gc" class="form-control">
             </div>
@@ -499,6 +573,34 @@
           <span class="help-text small text-secondary me-auto">Mọi lần sửa, xóa đều được ghi lại ở trang NhatKy trong Google Sheet.</span>
           <button type="button" class="btn btn-outline-danger fw-bold" onclick="deleteTx()"><i class="fa-solid fa-trash me-1"></i>Xóa</button>
           <button type="button" class="btn btn-primary fw-bold" onclick="editTx()"><i class="fa-solid fa-pen me-1"></i>Sửa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CỬA SỔ: THÊM / SỬA TÀI KHOẢN TRONG DANH SÁCH ================= -->
+  <div class="modal fade" id="dsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content tx-modal">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold" id="ds-title">Thêm tài khoản</h5>
+          <button type="button" class="tx-close" data-bs-dismiss="modal" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="tx-label mt-0">Tên loại</div>
+          <input type="text" id="ds-loai" class="form-control tx-input" list="ds-loai-list" data-ph="Ví dụ: Ngân hàng, Email, Facebook..." autocomplete="off">
+          <datalist id="ds-loai-list"></datalist>
+          <div class="tx-label">Tên tài khoản</div>
+          <input type="text" id="ds-tentk" class="form-control tx-input" data-ph="Tên đăng nhập / email / số điện thoại" autocomplete="off">
+          <div class="tx-label">Mật khẩu</div>
+          <div class="input-group">
+            <input type="password" id="ds-matkhau" class="form-control tx-input" autocomplete="new-password" style="border-radius:14px 0 0 14px !important;">
+            <button class="btn btn-light" type="button" onclick="togglePass('ds-matkhau', this)" style="border-radius:0 14px 14px 0;"><i class="fa-regular fa-eye"></i></button>
+          </div>
+          <div class="small text-secondary mt-1" id="ds-pw-hint"></div>
+          <div class="tx-label">Ghi chú</div>
+          <textarea id="ds-ghichu" class="form-control tx-input" rows="2" data-ph="Ghi chú thêm nếu có"></textarea>
+          <button type="button" class="tx-submit mt-4" onclick="submitDs()"><span id="ds-btn-text">Lưu</span></button>
         </div>
       </div>
     </div>
