@@ -177,6 +177,36 @@
         </div>
       </div>
 
+      <!-- Khung Hoàn tiền ứng (chỉ Quản trị): máy tính nằm bên phải dưới ô Ví, điện thoại nằm tại đây -->
+      <aside id="hu-panel" class="glass admin-only hu-only">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="hu-panel-title"><i class="fa-solid fa-hand-holding-heart me-1"></i>Hoàn tiền ứng</span>
+          <button type="button" class="hu-toggle" onclick="toggleHuFull(true)"><i class="fa-solid fa-up-right-and-down-left-from-center me-1"></i>Mở rộng</button>
+        </div>
+        <div id="hu-panel-body"></div>
+      </aside>
+
+      <!-- Hoàn tiền ứng khi bấm Mở rộng: các phần khác của Tổng quan tự thu gọn -->
+      <section id="hu-full" class="card-custom p-4 mb-4 admin-only hu-only">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+          <div>
+            <h5 class="fw-bold m-0"><i class="fa-solid fa-hand-holding-heart me-2 text-primary"></i>Hoàn tiền ứng</h5>
+            <div class="small">Còn phải hoàn lại: <b class="text-warning-custom fs-5" id="hu-con">0 đ</b></div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-light fw-bold" onclick="toggleHuFull(false)"><i class="fa-solid fa-down-left-and-up-right-to-center me-1"></i>Thu gọn</button>
+          </div>
+        </div>
+        <div class="help-text small text-secondary mb-3"><i class="fa-solid fa-circle-info me-1"></i>
+          Khoản chi nào làm tổng tiền bị âm sẽ <b>tự động</b> vào đây với toàn bộ số tiền (còn 50k mà chi 100k thì ghi 100k). Các bước: <b>Duyệt</b> người nhận → khi tổng tiền dương thì tích <b>Đã trả</b>. Bấm <b>Kết thúc</b> để đóng khoản chưa trả bất kỳ lúc nào.
+          Tích "Đã trả" không trừ thêm tiền, vì khoản chi đã được trừ từ trước.</div>
+        <div id="hu-goi-y"></div>
+        <div class="row g-3" id="hu-list"></div>
+        <div class="text-center mt-4">
+          <button class="btn-done-toggle" id="hu-done-toggle" onclick="toggleHuDone()"></button>
+        </div>
+      </section>
+
       <button class="btn-add-big mb-4 write-only" onclick="openAdd()"><i class="fa-solid fa-plus me-2"></i>Ghi khoản thu, chi hoặc chuyển nguồn tiền</button>
 
       <div class="card-highlight p-4 mb-4">
@@ -458,8 +488,10 @@
               <input type="date" id="a-ngay" class="form-control tx-input">
             </div>
             <div class="col-6">
-              <div class="tx-label">Người ghi</div>
-              <div class="tx-who"><i class="fa-solid fa-user me-2"></i><span id="a-who"></span></div>
+              <div class="tx-label" id="lbl-who">Người ghi</div>
+              <div class="tx-who" id="a-who-box"><i class="fa-solid fa-user me-2"></i><span id="a-who"></span></div>
+              <!-- Khi Quản trị sửa giao dịch: chọn lại người thực hiện -->
+              <select id="a-tv" class="form-select tx-input" style="display:none;"></select>
             </div>
           </div>
 
@@ -601,6 +633,30 @@
           <div class="tx-label">Ghi chú</div>
           <textarea id="ds-ghichu" class="form-control tx-input" rows="2" data-ph="Ghi chú thêm nếu có"></textarea>
           <button type="button" class="tx-submit mt-4" onclick="submitDs()"><span id="ds-btn-text">Lưu</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CỬA SỔ: HOÀN TIỀN ỨNG ================= -->
+  <div class="modal fade" id="huModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content tx-modal">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold" id="hu-title">Sửa khoản cần trả</h5>
+          <button type="button" class="tx-close" data-bs-dismiss="modal" title="Đóng"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="tx-label mt-0">Trả cho ai</div>
+          <input type="text" id="hu-nguoi" class="form-control tx-input" list="hu-nguoi-list" data-ph="Chọn hoặc gõ tên người đã ứng tiền" autocomplete="off">
+          <datalist id="hu-nguoi-list"></datalist>
+          <div class="tx-label">Số tiền đã ứng (đ)</div>
+          <input type="text" inputmode="numeric" id="hu-tien" class="tx-amount" placeholder="0" oninput="moneyInput(this)" autocomplete="off">
+          <div class="tx-label">Đã ứng để làm gì</div>
+          <input type="text" id="hu-nd" class="form-control tx-input" data-ph="Ví dụ: Mua thức ăn, đóng tiền điện...">
+          <div class="tx-label">Ghi chú</div>
+          <input type="text" id="hu-gc" class="form-control tx-input" data-ph="Ghi chú thêm nếu có">
+          <button type="button" class="tx-submit mt-4" onclick="submitHu()"><span id="hu-btn-text">Lưu thay đổi</span></button>
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@ let TOKEN = null;
 let DATA = null;          // toàn bộ dữ liệu từ máy chủ
 let TX_BY_ID = {};
 let currentDebt = null;
-let addModal, payModal, detailModal, passModal, dsModal, toast;
+let addModal, payModal, detailModal, passModal, dsModal, huModal, toast;
 let editingId = null;      // đang sửa giao dịch số mấy (null = ghi mới)
 let currentDetailId = null;
 
@@ -36,7 +36,9 @@ async function call(action, payload) {
   } catch (e) {
     throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
   }
-  const j = await res.json();
+  let j;
+  try { j = await res.json(); }
+  catch (e) { throw new Error('Máy chủ trả lời không đúng. Đợi một chút rồi thử lại.'); }
   if (!j.ok) throw new Error(j.error);
   return j.data;
 }
@@ -109,8 +111,10 @@ function handleRegister() {
   }).catch(err => { hideLoading(); setLoginMsg('⚠️ ' + (err.message || err)); });
 }
 
-function showLogin(msg) {
-  TOKEN = null; store('gdkh_token', null);
+// keepSession = true: hiện màn hình đăng nhập nhưng vẫn nhớ phiên cũ (dùng khi chỉ bị lỗi mạng)
+function showLogin(msg, keepSession) {
+  TOKEN = null;
+  if (!keepSession) store('gdkh_token', null);
   document.body.classList.add('light-theme');
   $('main-screen').style.display = 'none';
   $('money-widget').style.display = 'none';
@@ -177,6 +181,7 @@ function render(d) {
   const coDS = d.features.some(f => f.ma === 'danh-sach' && f.coQuyen);
   document.body.classList.toggle('has-ds', coDS);
   const cur = currentTab();
+  document.body.classList.toggle('has-hu', !!d.hoanUng);   // máy chủ chỉ gửi phần này cho Quản trị
   if ((role !== 'Quản trị' && cur === 5) || (!coSCT && cur >= 1 && cur <= 4) || (!coDS && cur === 6)) switchTab(0);
   renderDs();
   renderPortal();
@@ -199,6 +204,7 @@ function render(d) {
   renderPlan();
   renderDebts();
   renderAccounts();
+  renderHu();
 }
 /* ============ TRANG CHỦ CHÍNH ============ */
 const FEATURE_INFO = {
@@ -328,18 +334,22 @@ function showDetail(id) {
     ['Người nhập', esc(t.nguoiNhap) + (t.tgNhap ? ` <span class="text-secondary small">(${esc(t.tgNhap)})</span>` : '')]
   ];
   let html = '<table class="table table-sm mb-4">' + info.map(r => `<tr><th class="text-secondary fw-semibold" style="width:35%">${r[0]}</th><td>${r[1]}</td></tr>`).join('') + '</table>';
-  html += '<h6 class="fw-bold mb-2"><i class="fa-solid fa-chart-line me-1 text-primary"></i>Số dư thay đổi sau giao dịch này</h6>';
-  const keys = Object.keys(t.sau);
-  keys.forEach(k => {
+  // Phần 1: số dư từng nguồn (Tiền tài khoản, Tiền mặt)
+  html += '<h6 class="fw-bold mb-2"><i class="fa-solid fa-chart-line me-1 text-primary"></i>Số dư từng nguồn sau giao dịch</h6>';
+  Object.keys(t.sau).forEach(k => {
     const b = t.truoc[k] || 0, a = t.sau[k] || 0, diff = a - b;
-    html += `<div class="bal-row ${diff ? '' : 'opacity-50'}"><span class="fw-semibold">${esc(k)}</span>
-      <span><span class="${colorClass(b)}">${fmt(b)}</span> <i class="fa-solid fa-arrow-right mx-1 text-secondary"></i>
-      <b class="${colorClass(a)}">${fmt(a)}</b> ${diff ? `<span class="small ms-1 ${diff > 0 ? 'text-green' : 'text-red'}">(${fmtSign(diff)})</span>` : ''}</span></div>`;
+    const icon = k === 'Tiền mặt' ? 'fa-money-bill-wave' : 'fa-building-columns';
+    html += `<div class="bal-row ${diff ? '' : 'bal-same'}">
+      <span class="fw-semibold"><i class="fa-solid ${icon} me-2"></i>${esc(k)}</span>
+      <span class="bal-nums">${diff ? `<span class="bal-old">${fmt(b)}</span> <i class="fa-solid fa-arrow-right mx-1 text-secondary"></i> ` : ''}<b class="${colorClass(a)}">${fmt(a)}</b>
+        <span class="bal-diff ${diff > 0 ? 'text-green' : diff < 0 ? 'text-red' : 'text-secondary'}">${diff ? fmtSign(diff) : 'không đổi'}</span></span></div>`;
   });
+  // Phần 2: tổng tiền, tách thành khối đậm riêng để không nhầm với từng nguồn
   const tb = Object.values(t.truoc).reduce((s, v) => s + v, 0), ta = totalAfter(t);
-  html += `<div class="bal-row" style="background:#e0f2fe;"><span class="fw-bold">Tổng tiền</span>
-    <span><span class="${colorClass(tb)}">${fmt(tb)}</span> <i class="fa-solid fa-arrow-right mx-1 text-secondary"></i>
-    <b class="${colorClass(ta)}">${fmt(ta)}</b> ${ta - tb ? `<span class="small ms-1 ${ta - tb > 0 ? 'text-green' : 'text-red'}">(${fmtSign(ta - tb)})</span>` : ''}</span></div>`;
+  html += `<div class="bal-total">
+    <div class="bal-total-label"><i class="fa-solid fa-wallet me-2"></i>Tổng tiền <span>(cộng tất cả nguồn)</span></div>
+    <div class="bal-total-val ${ta < 0 ? 'neg' : 'pos'}">${fmt(ta)}</div>
+    <div class="bal-total-sub">${ta - tb ? `Trước đó ${fmt(tb)} · thay đổi ${fmtSign(ta - tb)}` : 'Không đổi, vì chỉ chuyển giữa các nguồn'}</div></div>`;
   $('d-body').innerHTML = html;
   detailModal.show();
 }
@@ -408,12 +418,24 @@ function renderDebts() {
 /* ============ THÊM / SỬA GIAO DỊCH ============ */
 let txLocked = false;      // giao dịch gắn khoản nợ: khóa loại và hạng mục
 
+// Ghi mới: hiện tên người đang đăng nhập. Sửa (Quản trị): hiện ô chọn người thực hiện.
+function setWho(editing, name) {
+  $('lbl-who').innerText = editing ? 'Người thực hiện' : 'Người ghi';
+  $('a-who-box').style.display = editing ? 'none' : '';
+  $('a-tv').style.display = editing ? '' : 'none';
+  $('a-who').innerText = name || '—';
+  if (editing) {
+    const list = DATA.members.indexOf(name) < 0 && name ? [name].concat(DATA.members) : DATA.members;
+    fillSelect('a-tv', list); $('a-tv').value = name;
+  }
+}
+
 function openAdd(type, hm) {
   if (!DATA) return;
   editingId = null;
   $('add-title').innerText = 'Thêm giao dịch';
   $('add-btn-text').innerText = 'Ghi khoản';
-  $('a-who').innerText = DATA.user;
+  setWho(false, DATA.user);
   setTypeLock(false);
   $('t-' + (type === 'Thu' ? 'thu' : type === 'Chuyển' ? 'chuyen' : 'chi')).checked = true;
   $('a-ngay').value = DATA.today;
@@ -462,7 +484,7 @@ function renderCategories() {
   const cur = $('a-hm').value;
   if (cur && cats.indexOf(cur) < 0 && editingId) cats.push(cur);
   $('hm-chips').innerHTML = cats.map(c => `<button type="button" class="chip ${c === cur ? 'active' : ''}" ${txLocked ? 'disabled' : ''}
-      onclick="pickCategory('${esc(c).replace(/'/g, '&#39;')}')">${esc(c)}</button>`).join('');
+      data-hm="${esc(c)}" onclick="pickCategory(this.dataset.hm)">${esc(c)}</button>`).join('');
 }
 function pickCategory(c) {
   $('a-hm').value = c;
@@ -523,14 +545,16 @@ function submitAdd() {
   if (!ok) return;
   showLoading();
   if (editingId) {
+    rec.tv = $('a-tv').value;
     call('updateTransaction', { id: editingId, rec: rec }).then(d => {
       addModal.hide(); render(d); hideLoading(); showToast('Đã sửa giao dịch #' + editingId + ' ✔');
     }).catch(handleError);
     return;
   }
+  const huBefore = (DATA.hoanUng || []).length;
   call('addTransaction', { rec: rec }).then(d => {
     addModal.hide(); render(d); hideLoading();
-    showToast(type === 'Thu' && rec.hm === 'Vay nợ' ? 'Đã ghi khoản vay và thêm vào mục Vay nợ ✔' : 'Đã ghi giao dịch ✔');
+    showToast((d.hoanUng || []).length > huBefore ? 'Đã ghi. Quỹ đang âm nên khoản này đã vào Hoàn tiền ứng ✔' : type === 'Thu' && rec.hm === 'Vay nợ' ? 'Đã ghi khoản vay và thêm vào mục Vay nợ ✔' : 'Đã ghi giao dịch ✔');
   }).catch(handleError);
 }
 
@@ -576,7 +600,7 @@ function editTx() {
   editingId = t.id;
   $('add-title').innerText = 'Sửa giao dịch #' + t.id;
   $('add-btn-text').innerText = 'Lưu thay đổi';
-  $('a-who').innerText = t.tv || '—';
+  setWho(true, t.tv);
   setTypeLock(false);
   $('t-' + (t.loai === 'Thu' ? 'thu' : t.loai === 'Chuyển' ? 'chuyen' : 'chi')).checked = true;
   $('a-ngay').value = t.d; $('a-nguon').value = t.nguon; $('a-den').value = t.den || '';
@@ -625,6 +649,7 @@ function renderAccounts() {
       <td class="small text-secondary">${esc(a.ngayTao)}</td>
       <td class="small text-secondary">${esc(a.lanCuoi) || '—'}</td>
       <td class="text-end text-nowrap">
+        ${a.trangThai === 'Chờ duyệt' ? `<button class="btn btn-sm btn-success fw-bold me-1" onclick="approveAccount('${u}')"><i class="fa-solid fa-check me-1"></i>Duyệt</button>` : ''}
         <button class="btn btn-sm btn-outline-info" onclick="resetPass('${u}')" title="Đặt lại mật khẩu"><i class="fa-solid fa-key"></i></button>
         ${isMe ? '' : `<button class="btn btn-sm btn-outline-danger ms-1" onclick="removeAccount('${u}')" title="Xóa tài khoản"><i class="fa-solid fa-trash"></i></button>`}
       </td></tr>`;
@@ -654,6 +679,10 @@ function saveAccount(username, changes, el) {
   call('updateAccount', { username: username, changes: changes }).then(d => {
     render(d); hideLoading(); showToast('Đã lưu tài khoản ' + username + ' ✔');
   }).catch(err => { handleError(err); renderAccounts(); });
+}
+function approveAccount(username) {
+  if (!confirm('Duyệt cho tài khoản "' + username + '" hoạt động?\n\nSau khi duyệt, nhớ chọn Quyền và tích Tính năng cho tài khoản này.')) return;
+  saveAccount(username, { trangThai: 'Hoạt động' });
 }
 function resetPass(username) {
   const p = prompt('Nhập mật khẩu mới cho "' + username + '" (ít nhất 6 ký tự):');
@@ -694,6 +723,7 @@ function switchTab(i) {
   document.body.classList.toggle('in-sct', i >= 1 && i <= 4);   // ô Ví và nút + chỉ hiện trong Sổ chi tiêu
   $('page-title').innerText = PAGE_INFO[i][0];
   $('page-sub').innerText = PAGE_INFO[i][1];
+  toggleHuFull(false);      // rời trang hoặc mở lại Tổng quan thì khung Hoàn tiền ứng thu gọn
   toggleSidebar(false);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -713,7 +743,7 @@ function renderDs() {
   const types = [...new Set(DATA.ds.map(x => x.loai))].sort((a, b) => a.localeCompare(b, 'vi'));
   if (dsType && types.indexOf(dsType) < 0) dsType = '';
   $('ds-types').innerHTML = !types.length ? '' : [''].concat(types).map(t =>
-    `<button type="button" class="chip ${t === dsType ? 'active' : ''}" onclick="dsType='${esc(t).replace(/'/g, '&#39;')}';renderDs()">${t ? esc(t) : 'Tất cả'} (${t ? DATA.ds.filter(x => x.loai === t).length : DATA.ds.length})</button>`).join('');
+    `<button type="button" class="chip ${t === dsType ? 'active' : ''}" data-loai="${esc(t)}" onclick="dsType=this.dataset.loai;renderDs()">${t ? esc(t) : 'Tất cả'} (${t ? DATA.ds.filter(x => x.loai === t).length : DATA.ds.length})</button>`).join('');
   $('ds-loai-list').innerHTML = types.map(t => `<option value="${esc(t)}">`).join('');
   const q = norm($('ds-search').value.trim());
   const list = DATA.ds.filter(x => (!dsType || x.loai === dsType) && (!q || norm([x.loai, x.tenTk, x.ghiChu].join(' ')).indexOf(q) >= 0))
@@ -767,6 +797,140 @@ function deleteDs(id) {
   call('dsDelete', { id: id }).then(d => { render(d); hideLoading(); showToast('Đã xóa'); }).catch(handleError);
 }
 
+/* ============ HOÀN TIỀN ỨNG (chỉ Quản trị) ============ */
+let huEditing = null, showHuDone = false;
+function huOpen(x) { return x.trangThai === 'Chờ duyệt' || x.trangThai === 'Đã duyệt'; }
+
+// Các khoản Chi cũ trong đợt âm hiện tại mà chưa có trong danh sách (ghi trước khi có tính năng tự động)
+function huSuggest() {
+  if (!(DATA.tongTien < 0)) return [];
+  const asc = sortedDesc().reverse();
+  let start = asc.length;
+  while (start > 0 && totalAfter(asc[start - 1]) < 0) start--;
+  return asc.slice(start).filter(t => t.loai === 'Chi' && !DATA.hoanUng.some(x => x.txId === t.id))
+    .map(t => ({ t: t, tien: t.tien }));
+}
+
+function renderHu() {
+  if (!DATA.hoanUng) { ['hu-list', 'hu-goi-y', 'hu-done-toggle', 'hu-panel-body'].forEach(id => $(id).innerHTML = ''); toggleHuFull(false); return; }
+  const open = DATA.hoanUng.filter(huOpen), done = DATA.hoanUng.filter(x => !huOpen(x));
+  const positive = DATA.tongTien > 0;
+  $('hu-con').innerText = fmt(open.reduce((s, x) => s + x.tien, 0));
+  $('hu-nguoi-list').innerHTML = DATA.members.map(m => `<option value="${esc(m)}">`).join('');
+
+  const sg = huSuggest();
+  $('hu-goi-y').innerHTML = !sg.length ? '' : `<div class="hu-goi-y-box mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+      <h6 class="fw-bold m-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>${sg.length} khoản chi cũ lúc quỹ âm, chưa có trong danh sách</h6>
+      <button class="btn btn-warning btn-sm fw-bold" onclick="huAddOld()">Đưa tất cả vào</button></div>
+    ${sg.map(g => `<div class="hu-goi-y-row"><span>${isoToVN(g.t.d)} · <b>${esc(g.t.tv)}</b> · ${esc(g.t.nd)} · <b class="text-red">${fmt(g.tien)}</b></span>
+      <button class="btn btn-warning btn-sm fw-bold" onclick="huAddOld(${g.t.id})">Đưa vào</button></div>`).join('')}</div>`;
+
+  $('hu-done-toggle').innerHTML = !done.length ? '' : showHuDone
+    ? '<i class="fa-solid fa-eye-slash me-2"></i>Ẩn các khoản đã đóng'
+    : `<i class="fa-solid fa-eye me-2"></i>Xem lại ${done.length} khoản đã đóng`;
+  const list = open.concat(showHuDone ? done : []).sort((a, b) => huOpen(b) - huOpen(a) || b.id - a.id);
+  $('hu-list').innerHTML = list.length ? list.map(x => {
+    const isOpen = huOpen(x), duyet = x.trangThai === 'Đã duyệt', paid = x.trangThai === 'Đã trả';
+    const canPay = duyet && positive;
+    const badge = duyet ? 'bg-primary' : paid ? 'bg-success' : isOpen ? 'bg-warning text-dark' : 'bg-secondary';
+    const label = paid ? 'Đã trả' : !duyet ? 'Đã trả (cần duyệt trước)' : !positive ? 'Đã trả (chờ tổng tiền dương)' : 'Đã trả';
+    return `<div class="col-md-6 col-xl-4"><div class="debt-card ${isOpen ? 'open' : 'done'}">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="fw-bold"><i class="fa-solid fa-user me-1"></i>${esc(x.nguoi)}</div><span class="badge ${badge}">${esc(x.trangThai)}</span></div>
+      <div class="fs-4 fw-bold ${isOpen ? 'text-warning-custom' : 'text-green'}">${fmt(x.tien)}</div>
+      <div class="mb-2">${esc(x.nd)}${x.gc ? `<div class="small text-secondary">${esc(x.gc)}</div>` : ''}</div>
+      <div class="small text-secondary mb-3">Ghi: ${esc(x.ngayTao)} · ${esc(x.nguoiTao)}${x.txId ? ` · giao dịch #${x.txId}` : ''}
+        ${x.ngayDuyet ? `<br>Duyệt: ${esc(x.ngayDuyet)}` : ''}${x.ngayTra ? `<br>Trả: ${esc(x.ngayTra)}` : ''}${x.ngayKT ? `<br>Kết thúc: ${esc(x.ngayKT)}` : ''}</div>
+      ${isOpen || paid ? `<label class="hu-check mb-3 ${canPay || paid ? '' : 'off'}"><input type="checkbox" ${paid ? 'checked disabled' : canPay ? '' : 'disabled'}
+          onchange="huDo(${x.id}, 'tra')">${label}</label>` : ''}
+      <div class="d-flex flex-wrap gap-2">
+        ${x.trangThai === 'Chờ duyệt' ? `<button class="btn btn-success btn-sm fw-bold flex-fill" onclick="huDo(${x.id}, 'duyet')"><i class="fa-solid fa-check me-1"></i>Duyệt</button>` : ''}
+        ${isOpen ? `<button class="btn btn-outline-primary btn-sm flex-fill" onclick="openHu(${x.id})"><i class="fa-solid fa-pen me-1"></i>Sửa</button>
+          <button class="btn btn-outline-danger btn-sm flex-fill" onclick="huDo(${x.id}, 'ketthuc')"><i class="fa-solid fa-flag-checkered me-1"></i>Kết thúc</button>`
+          : `<button class="btn btn-outline-primary btn-sm flex-fill" onclick="huDo(${x.id}, 'molai')"><i class="fa-solid fa-rotate-left me-1"></i>Mở lại</button>`}
+      </div></div></div>`;
+  }).join('') : '<div class="col-12"><div class="card-custom text-center p-4 fw-bold text-green">Không có khoản nào cần trả 🎉</div></div>';
+  renderHuPanel(open, sg);
+}
+
+// Khung nhỏ ở trang Tổng quan: khoản gợi ý + khoản chưa trả, bấm duyệt / đã trả / kết thúc ngay tại chỗ
+function renderHuPanel(open, sg) {
+  const positive = DATA.tongTien > 0;
+  const total = open.reduce((s, x) => s + x.tien, 0);
+  let html = open.length
+    ? `<div class="small mb-1">Còn phải trả <b class="text-warning-custom">${fmt(total)}</b>${positive ? ' · <b class="text-green">đã có tiền để trả</b>' : ' · chờ tổng tiền dương'}</div>`
+    : sg.length ? '' : '<div class="small text-secondary">Không có khoản nào cần trả. Khi tổng tiền bị âm, khoản chi sẽ tự vào đây.</div>';
+  html += open.slice().sort((a, b) => b.id - a.id).map(x => {
+    const duyet = x.trangThai === 'Đã duyệt', canPay = duyet && positive;
+    return `<div class="hu-mini">
+      <div class="d-flex justify-content-between gap-2"><b>${esc(x.nguoi)}</b><b class="text-warning-custom text-nowrap">${fmt(x.tien)}</b></div>
+      <div class="small text-secondary">${esc(x.nd)}</div>
+      <div class="d-flex justify-content-between align-items-center gap-2 mt-1">
+        ${duyet ? `<label class="hu-tick ${canPay ? '' : 'off'}" title="${canPay ? '' : 'Tích được khi tổng tiền dương'}"><input type="checkbox" ${canPay ? '' : 'disabled'} onchange="huDo(${x.id}, 'tra')">Đã trả</label>`
+          : `<button class="btn btn-success btn-sm fw-bold py-0" onclick="huDo(${x.id}, 'duyet')">Duyệt</button>`}
+        <button class="btn btn-outline-danger btn-sm py-0" onclick="huDo(${x.id}, 'ketthuc')">Kết thúc</button>
+      </div></div>`;
+  }).join('');
+  if (sg.length) {
+    html += `<div class="hu-mini small">Có <b>${sg.length}</b> khoản chi cũ lúc quỹ âm chưa đưa vào. Bấm "Mở rộng" để xem.</div>`;
+  }
+  $('hu-panel-body').innerHTML = html;
+  placeHuPanel();
+}
+// Mở rộng / thu gọn: khi mở rộng, số dư thu nhỏ và bảng giao dịch gần đây tạm ẩn (xem css: body.hu-open)
+function toggleHuFull(on) {
+  document.body.classList.toggle('hu-open', on);
+  if (on) window.scrollTo({ top: 0, behavior: 'smooth' });
+  placeHuPanel();
+}
+// Trên máy tính: đặt khung ngay dưới ô Ví, kể cả khi ô Ví thu gọn
+function placeHuPanel() {
+  const w = $('money-widget').getBoundingClientRect();
+  if (w.height) $('hu-panel').style.setProperty('--hu-top', Math.round(w.bottom + 14) + 'px');
+}
+window.addEventListener('resize', placeHuPanel);
+function toggleHuDone() { showHuDone = !showHuDone; renderHu(); }
+
+// Đưa khoản chi cũ vào danh sách: 1 khoản (có id) hoặc tất cả
+function huAddOld(id) {
+  const ids = id ? [id] : huSuggest().map(g => g.t.id);
+  if (!id && !confirm(`Đưa ${ids.length} khoản chi cũ vào Hoàn tiền ứng?`)) return;
+  showLoading();
+  call('huAddTx', { ids: ids }).then(d => { render(d); hideLoading(); showToast('Đã đưa vào Hoàn tiền ứng ✔'); }).catch(handleError);
+}
+function openHu(id) {
+  const x = DATA.hoanUng.find(h => h.id === id); if (!x) return;
+  huEditing = x.id;
+  $('hu-nguoi').value = x.nguoi;
+  $('hu-tien').value = x.tien.toLocaleString('vi-VN');
+  $('hu-nd').value = x.nd;
+  $('hu-gc').value = x.gc;
+  huModal.show();
+}
+function submitHu() {
+  const item = { id: huEditing, nguoi: $('hu-nguoi').value.trim(), tien: parseMoney($('hu-tien').value),
+                 nd: $('hu-nd').value.trim(), gc: $('hu-gc').value.trim() };
+  if (!item.nguoi) return showInputError('hu-nguoi');
+  if (!item.tien) return showInputError('hu-tien');
+  if (!item.nd) return showInputError('hu-nd');
+  showLoading();
+  call('huSave', { item: item }).then(d => {
+    huModal.hide(); render(d); hideLoading(); showToast('Đã lưu thay đổi ✔');
+  }).catch(handleError);
+}
+function huDo(id, act) {
+  const x = DATA.hoanUng.find(h => h.id === id); if (!x) return;
+  const who = `${fmt(x.tien)} cho ${x.nguoi}`;
+  const ask = { duyet: `Duyệt trả ${who}?`, tra: `Xác nhận ĐÃ TRẢ ${who}?`,
+                ketthuc: `Kết thúc khoản ${who}? Khoản này sẽ không còn nhắc trả nữa.`, molai: `Mở lại khoản ${who}?` };
+  const msg = { duyet: 'Đã duyệt người nhận ✔', tra: 'Đã đánh dấu đã trả ✔', ketthuc: 'Đã kết thúc ✔', molai: 'Đã mở lại ✔' };
+  if (!confirm(ask[act])) { renderHu(); return; }
+  showLoading();
+  call('huAction', { id: id, act: act }).then(d => { render(d); hideLoading(); showToast(msg[act]); })
+    .catch(err => { handleError(err); renderHu(); });
+}
+
 // Mở / đóng sidebar trên điện thoại
 function toggleSidebar(force) {
   const sb = $('sidebar'); if (!sb) return;
@@ -777,22 +941,38 @@ function toggleSidebar(force) {
 function toggleWidget() {
   const w = $('money-widget'); w.classList.toggle('mini');
   $('w-toggle-icon').className = w.classList.contains('mini') ? 'fa-solid fa-plus' : 'fa-solid fa-minus';
+  placeHuPanel();
 }
 
 /* ============ KHỞI ĐỘNG ============ */
+// Vào lại bằng phiên đã nhớ. Chỉ xóa phiên khi máy chủ báo hết hạn, còn lỗi mạng thì giữ lại để thử tiếp.
+function resumeSession() {
+  const saved = load('gdkh_token');
+  if (!saved) return;
+  TOKEN = saved; showLoading(); setLoginMsg('');
+  call('getAll').then(d => { showMain(); render(d); hideLoading(); })
+    .catch(err => {
+      const msg = (err && err.message) ? err.message : String(err);
+      if (msg.indexOf('PHIEN_HET_HAN') >= 0) { handleError(err); return; }
+      hideLoading();
+      showLogin('⚠️ ' + msg, true);
+      const btn = document.createElement('button');      // ✏️ nút thử lại dưới dòng báo lỗi
+      btn.type = 'button';
+      btn.className = 'btn btn-outline-primary fw-bold w-100 mt-2';
+      btn.innerText = 'Thử lại (không cần đăng nhập lại)';
+      btn.onclick = resumeSession;
+      $('login-error').appendChild(btn);
+    });
+}
 window.addEventListener('load', () => {
   addModal = new bootstrap.Modal($('addModal'));
   payModal = new bootstrap.Modal($('payModal'));
   detailModal = new bootstrap.Modal($('detailModal'));
   passModal = new bootstrap.Modal($('passModal'));
   dsModal = new bootstrap.Modal($('dsModal'));
+  huModal = new bootstrap.Modal($('huModal'));
   toggleGroup('sct', load('gdkh_grp_sct') === '1');
   applyHelp();
   toast = new bootstrap.Toast($('toast'), { delay: 2500 });
-  const saved = load('gdkh_token');
-  if (saved) {
-    TOKEN = saved; showLoading();
-    call('getAll').then(d => { showMain(); render(d); hideLoading(); })
-      .catch(err => { hideLoading(); showLogin(''); });
-  }
+  resumeSession();
 });

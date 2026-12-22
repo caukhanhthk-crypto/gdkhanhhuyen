@@ -327,6 +327,7 @@ body.is-viewer .write-only { display: none !important; }
   #money-widget .w-debt { padding: 6px 9px; }
   #money-widget .w-debt .w-val { font-size: .92rem; }
   #main-screen .content { padding-top: calc(var(--below-top) + 128px); }
+  body.in-sct #main-screen .content { padding-top: calc(var(--below-top) + 158px); }   /* ✏️ khoảng trống cho ô Ví nhà mình, tăng số này nếu ô Ví che chữ */
   #fab-add { right: 16px; bottom: 16px; }
 }
 
@@ -571,3 +572,80 @@ body:not(.has-ds) .ds-only { display: none !important; }
 .ds-copy:hover { color: var(--sky-4); }
 .ds-note { font-size: .88rem; color: var(--muted); white-space: pre-wrap; }
 .ds-actions { margin-top: auto; display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ===== HOÀN TIỀN ỨNG ===== */
+body:not(.has-hu) .hu-only { display: none !important; }
+.hu-check { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .6); cursor: pointer; }
+.hu-check input { width: 22px; height: 22px; accent-color: #047857; }
+.hu-check.off { opacity: .6; cursor: not-allowed; }
+.hu-goi-y-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .6); }
+
+/* Khung Hoàn tiền ứng ở trang Tổng quan */
+#hu-panel { padding: 14px 16px; margin-bottom: 24px; border-radius: 20px; background: var(--glass-strong); }
+.hu-panel-title { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+.hu-mini { padding: 9px 11px; margin-top: 8px; border-radius: 14px; background: rgba(255, 255, 255, .6); }
+.hu-tick { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.hu-tick input { width: 20px; height: 20px; accent-color: #047857; }
+.hu-tick.off { opacity: .6; cursor: not-allowed; }
+@media (min-width: 992px) {     /* máy tính: nằm ở khoảng trống bên phải, dưới ô Ví nhà mình */
+  #view-1 { animation-name: fadeOnly; }
+  #hu-panel {
+    position: fixed; right: var(--gap); top: var(--hu-top, 320px); width: 266px; margin: 0; z-index: 1040;
+    max-height: calc(100vh - var(--hu-top, 320px) - 96px); overflow-y: auto;   /* chừa chỗ cho nút + */
+  }
+}
+@keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+.hu-toggle { border: none; border-radius: 999px; padding: 4px 11px; font-size: .78rem; font-weight: 700; color: #fff; background: #0369a1; }
+.hu-toggle:hover { background: #075985; }
+.hu-goi-y-box { padding: 14px 16px; border-radius: 16px; background: rgba(254, 243, 199, .75); border: 1px solid #fcd34d; }
+/* Khi bấm Mở rộng: hiện phần đầy đủ, thu gọn các phần khác của Tổng quan */
+#hu-full { display: none; }
+body.hu-open #hu-full { display: block; animation: fadeUp .35s var(--ease); }
+body.hu-open #hu-panel, body.hu-open #view-1 > .btn-add-big, body.hu-open #view-1 .table-responsive { display: none; }
+body.hu-open .hero-balance { padding: 12px 18px; }
+body.hu-open .hero-total { font-size: 1.6rem; line-height: 1.2; }
+body.hu-open .hero-unit { font-size: 1rem; }
+body.hu-open .hero-sub { padding: 6px 12px; }
+body.hu-open .hero-sub-val { font-size: 1rem; margin-top: 0; }
+body.hu-open #view-1 .card-highlight { padding: 12px 18px !important; }
+body.hu-open #view-1 .card-highlight > div:first-child { border: 0 !important; padding: 0 !important; margin: 0 !important; }
+
+/* ===== CHI TIẾT GIAO DỊCH: từng nguồn và tổng tiền ===== */
+.bal-row { gap: 10px; flex-wrap: wrap; border: 1px solid #dbeafe; }
+.bal-nums { white-space: nowrap; margin-left: auto; text-align: right; }
+.bal-old { color: var(--muted); font-size: .9rem; }
+.bal-diff { display: block; font-size: .8rem; font-weight: 600; }
+.bal-same { opacity: .65; }
+.bal-total {   /* ✏️ khối Tổng tiền: đổi 2 màu nền ở dòng dưới */
+  margin-top: 14px; padding: 14px 16px; border-radius: 16px; text-align: center; color: #fff;
+  background: linear-gradient(135deg, #0b2a45, #1e4e79); box-shadow: 0 8px 20px rgba(11, 42, 69, .3);
+}
+.bal-total-label { font-weight: 700; text-transform: uppercase; font-size: .85rem; letter-spacing: .4px; }
+.bal-total-label span { font-weight: 500; text-transform: none; opacity: .85; }
+.bal-total-val { font-size: 1.8rem; font-weight: 800; white-space: nowrap; }
+.bal-total-val.neg { color: #fca5a5; }
+.bal-total-val.pos { color: #86efac; }
+.bal-total-sub { font-size: .85rem; opacity: .9; }
+
+/* Máy tính, khi bấm Mở rộng: bên trái 1/4 là phần thu gọn, bên phải 3/4 là Hoàn tiền ứng */
+@media (min-width: 992px) {
+  body.hu-open #money-widget { display: none !important; }      /* số dư đã có ở cột trái */
+  body.hu-open .content { padding-right: var(--gap); max-width: none; }
+  body.hu-open #view-1 {
+    display: grid !important; gap: 0 20px; align-items: start;
+    grid-template-columns: minmax(230px, 1fr) 3fr;              /* ✏️ tỉ lệ trái : phải */
+    grid-template-rows: auto auto 1fr;
+  }
+  body.hu-open #view-1 > * { grid-column: 1; min-width: 0; }
+  body.hu-open #view-1 > #hu-full { grid-column: 2; grid-row: 1 / span 3; }
+  body.hu-open #view-1 > .btn-add-big { display: block; padding: 12px; font-size: .88rem; }
+  body.hu-open .hero-balance .col-6 { width: 100%; }
+  body.hu-open .hero-balance .row { --bs-gutter-y: .5rem; }
+  /* bảng giao dịch gần đây chỉ giữ 2 cột: Số tiền và Nội dung */
+  body.hu-open #view-1 .table-responsive { display: block; margin-top: 8px; }
+  body.hu-open #view-1 .table-responsive :is(th, td):not(:nth-child(5)):not(:nth-child(7)):not([colspan]) { display: none; }
+  body.hu-open #view-1 .table-responsive :is(th, td) { font-size: .82rem; padding: 6px 4px; }
+  body.hu-open #view-1 .table-responsive td:nth-child(7) { white-space: normal; min-width: 0; }
+  body.hu-open #view-1 .card-highlight { padding: 12px 14px !important; }
+  body.hu-open #view-1 .card-highlight h5 { font-size: .95rem; }
+}
